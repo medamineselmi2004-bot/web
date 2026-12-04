@@ -1,7 +1,15 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 
+from AppointmentApp.models import Appointment
 from .models import Doctor, Patient, Specialty, User
+
+
+# Rendez-vous affichés à l'intérieur de la fiche Médecin / Patient
+class AppointmentStacked(admin.StackedInline):
+    model = Appointment
+    extra = 1
+    readonly_fields = ('created_at', 'updated_at')
 
 
 @admin.register(User)
@@ -18,6 +26,7 @@ class SpecialtyAdmin(admin.ModelAdmin):
 class DoctorAdmin(UserAdmin):
     list_display = ('username', 'first_name', 'last_name', 'license_number', 'phone')
     filter_horizontal = ('specialties',)
+    inlines = [AppointmentStacked]
     fieldsets = UserAdmin.fieldsets + (
         ("Informations médecin", {'fields': ('license_number', 'phone', 'specialties')}),
     )
@@ -36,6 +45,7 @@ class DoctorAdmin(UserAdmin):
 @admin.register(Patient)
 class PatientAdmin(UserAdmin):
     list_display = ('username', 'first_name', 'last_name', 'national_id', 'phone', 'birth_date')
+    inlines = [AppointmentStacked]
     fieldsets = UserAdmin.fieldsets + (
         ("Informations patient", {'fields': ('national_id', 'phone', 'birth_date')}),
     )
